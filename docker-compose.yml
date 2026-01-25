@@ -63,6 +63,15 @@ services:
       # API_URL: ${SWAGGER_API_URL}
       # URL: http://localhost:8055/server/specs/oas
       API_URL: http://localhost:8055/server/specs/oas
+  nicegui:
+    build: applications/nicegui
+    ports:
+      - "8085:8080"
+    depends_on:
+      directus:
+        condition: service_started
+    volumes:
+      - ./applications/nicegui:/app
 
 volumes:
   postgres:
