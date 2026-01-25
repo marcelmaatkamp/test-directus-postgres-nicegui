@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: postgres:17
+    env_file:
+    - path: .github-override.env
+      required: false
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - "./applications/postgres/entrypoint/:/docker-entrypoint-initdb.d"      
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - DB_ANON_ROLE=${DB_ANON_ROLE}
+      - DB_SCHEMA=${DB_SCHEMA} 
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+  postgrest:
+    image: postgrest/postgrest:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - PGRST_DB_URI=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      - PGRST_DB_SCHEMA=${DB_SCHEMA}
+      - PGRST_DB_ANON_ROLE=${DB_ANON_ROLE}
+    # - PGRST_OPENAPI_SERVER_PROXY_URI=${EXTERNAL_URL}
+      - PGRST_SERVER_CORS_ALLOWED_ORIGINS="${EXTERNAL_URL}"
+  directus:
+    image: directus/directus:latest
+    ports:
+      - "8055:8055"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - directus:/directus/uploads
+    environment:
+      KEY: ${DIRECTUS_KEY}
+      SECRET: ${DIRECTUS_SECRET}
+      DB_CLIENT: pg
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      ADMIN_EMAIL: "admin@example.com"
+      ADMIN_PASSWORD: "admin_password"
+  swagger-ui:
+    image: swaggerapi/swagger-ui
+    env_file:
+    - path: .github-override.env
+      required: false    
+    ports:
+      - "8082:8080"
+    environment:
+      API_URL: ${SWAGGER_API_URL}
+volumes:
+  postgres:
+  directus:
