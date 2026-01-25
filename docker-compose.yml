@@ -49,14 +49,8 @@ services:
       ADMIN_EMAIL: "admin@example.com"
       ADMIN_PASSWORD: "admin_password"
       CORS_ENABLED: "true"
-      
-      # Voor een lokale ontwikkelomgeving is "true" (reflect origin) het makkelijkst.
-      # Dit staat toe dat Swagger vanaf elke lokale poort verbinding maakt.
-      CORS_ORIGIN: "true"
-      
-      # Optioneel: specifieke headers toestaan mocht Swagger daar om vragen
-      CORS_ALLOWED_HEADERS: "Content-Type,Authorization,X-Requested-With"
-      CORS_METHODS: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+      CORS_ORIGIN: "true"      
+      PUBLIC_URL: http://localhost:8055
       
   swagger-ui:
     image: swaggerapi/swagger-ui
@@ -67,7 +61,9 @@ services:
       - "8084:8080"
     environment:
       # API_URL: ${SWAGGER_API_URL}
-      URL: http://localhost:8055/server/specs/oas
+      # URL: http://localhost:8055/server/specs/oas
+      API_URL: http://localhost:8055/server/specs/oas
+
 volumes:
   postgres:
   directus:
