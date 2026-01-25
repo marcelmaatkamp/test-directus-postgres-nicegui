@@ -27,7 +27,7 @@ services:
       - PGRST_DB_SCHEMA=${DB_SCHEMA}
       - PGRST_DB_ANON_ROLE=${DB_ANON_ROLE}
     # - PGRST_OPENAPI_SERVER_PROXY_URI=${EXTERNAL_URL}
-      - PGRST_SERVER_CORS_ALLOWED_ORIGINS="${EXTERNAL_URL}"
+    # - PGRST_SERVER_CORS_ALLOWED_ORIGINS="${EXTERNAL_URL}"
   directus:
     image: directus/directus:latest
     ports:
@@ -54,7 +54,7 @@ services:
     - path: .github-override.env
       required: false    
     ports:
-      - "8082:8080"
+      - "8084:8080"
     environment:
       API_URL: ${SWAGGER_API_URL}
 volumes:
